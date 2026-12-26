@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AjaxR</title>
+<meta name="description" content="AjaxR builds apps and Discord bots, runs a homelab, and plays everything loud.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='%23e5231b' stroke-width='6'/%3E%3Cpath d='M3 37Q32 47 61 27Q34 36 3 37Z' fill='%23ff6a55'/%3E%3C/svg%3E">
+<style>
+@font-face { font-family: 'Chakra Petch'; font-style: normal; font-weight: 400; font-display: swap; src: url(chakra-petch-latin-ext-400.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Chakra Petch'; font-style: normal; font-weight: 600; font-display: swap; src: url(chakra-petch-latin-ext-600.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Chakra Petch'; font-style: normal; font-weight: 700; font-display: swap; src: url(chakra-petch-latin-ext-700.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Chakra Petch'; font-style: normal; font-weight: 400; font-display: swap; src: url(chakra-petch-latin-400.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Chakra Petch'; font-style: normal; font-weight: 600; font-display: swap; src: url(chakra-petch-latin-600.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Chakra Petch'; font-style: normal; font-weight: 700; font-display: swap; src: url(chakra-petch-latin-700.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+:root{--red:#e5231b;--ember:#ff6a55;--white:#f3f1f1;--grey:#a5a3a6;--steel:#3a393d;--pad:clamp(20px,6vw,96px)}
+*{box-sizing:border-box}
+html{background:#000;scroll-behavior:smooth;scroll-padding-top:0}
+body{margin:0;color:var(--grey);font:1.125rem/1.6 "Chakra Petch","Segoe UI","Noto Sans",sans-serif}
+#void,#dust,#still{position:fixed;inset:0;width:100%;height:100%;z-index:-2}
+#dust{z-index:-1;pointer-events:none}
+#still{inset:auto;left:50%;top:50%;width:100vmin;height:100vmin;margin:-50vmin;-webkit-mask:radial-gradient(closest-side,#000 82%,#0000);mask:radial-gradient(closest-side,#000 82%,#0000);will-change:transform}
+#still i{position:absolute;inset:0;background:url(void.jpg) center/contain}#still i+i{background-image:url(void-top.jpg);opacity:0}
+body{overflow-x:hidden}
+a{color:inherit}
+nav{position:fixed;inset:0 0 auto;z-index:5;display:flex;justify-content:space-between;align-items:flex-end;margin:0 var(--pad);height:66px;border-bottom:1px solid #4a2523}
+nav::before{content:"";position:absolute;inset:0 -50vw -34px;z-index:-1;background:linear-gradient(#000 45%,#0000);pointer-events:none}
+nav div{display:flex;gap:clamp(12px,3vw,40px)}
+nav a{text-decoration:none;padding:12px 0 13px;color:var(--grey);transition:color .2s}
+nav a:hover,nav a[aria-current]{color:var(--white)}
+nav .mark{padding:14px 0 17px;color:var(--white);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}nav .mark.on{opacity:1;visibility:visible}.mark svg{display:block;width:96px}
+#spark{position:absolute;left:0;bottom:-2px;width:74px;height:3px;margin-left:-37px;background:radial-gradient(closest-side,#fff,#ff4a38 35%,#e5231b00);box-shadow:0 0 16px 2px #ff3a2a80;border-radius:50%;pointer-events:none}
+header,section{padding:0 var(--pad)}
+header{min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+h1,h2,h3{margin:0;color:var(--white);font-family:"Chakra Petch","Segoe UI","Noto Sans",sans-serif;font-weight:700;letter-spacing:-.015em;line-height:1}
+h1{position:relative;width:clamp(240px,43.6vw,770px);cursor:pointer}h1.build svg{opacity:0}h1 canvas{position:absolute;left:-7.156%;bottom:0;width:114.312%;pointer-events:none}h1 svg{display:block;width:100%;overflow:visible}
+svg .ch{transform-box:fill-box;transform-origin:center}
+header p{font-size:clamp(1.15rem,1.7vw,1.4rem);line-height:1.5;max-width:29ch;margin:22px 0 30px;color:#cfcccd}
+.go{display:flex;flex-wrap:wrap;gap:12px}
+.go a{padding:12px 22px;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);text-decoration:none;font-weight:600;color:var(--white);background:#1b1a1dcc;box-shadow:inset 0 0 0 1px #55525a}
+.go a.main{background:var(--red);box-shadow:none}
+.go a:hover{background:var(--white);color:#000}
+section{min-height:115svh;display:flex;flex-direction:column;justify-content:center;padding-block:90px}
+section>*{width:min(100%,500px)}
+#music>*{width:auto}
+#games,#kaveh{align-items:flex-end}
+#links{min-height:100svh;align-items:center;text-align:center;padding-block:0}
+#links>*{width:min(62vmin,420px)}#links h2{margin-bottom:clamp(8px,2vmin,20px)}
+.ch{display:inline-block;will-change:transform}
+h2{font-size:clamp(1.5rem,2.4vw,2rem);letter-spacing:0;margin-bottom:28px}
+p{margin:0 0 1em;max-width:56ch;text-shadow:0 0 12px #000}
+.bands{list-style:none;margin:0 0 26px;padding:0}
+.bands li{font:700 clamp(2.9rem,min(8.4vw,10.5vh),6.9rem)/1.04 "Chakra Petch","Segoe UI","Noto Sans",sans-serif;letter-spacing:-.025em;color:#8b888d;width:max-content;max-width:100%;transition:color .25s}.bands a{color:inherit;text-decoration:none}
+.player{display:block;width:100%;max-width:520px;height:175px;margin-top:24px;border:0;border-radius:10px;background:transparent}
+.bands li:hover,.bands li.lit{color:var(--red)}
+dl{margin:0;display:grid}
+dt{color:var(--white);font-weight:650}dd{margin:0 0 18px;text-shadow:0 0 12px #000}
+.links{list-style:none;margin:0;padding:0}
+.links a,.links button{display:flex;justify-content:center;align-items:baseline;gap:12px;width:100%;padding:clamp(8px,1.5vmin,13px) 0;border:0;background:none;font-family:inherit;font-size:clamp(1.125rem,2.9vmin,1.4rem);font-weight:600;line-height:1.5;text-decoration:none;color:var(--white);cursor:pointer;transition:color .2s}
+.links span{color:var(--grey);font-size:1rem;font-weight:400;transition:color .2s}
+.links :is(a,button):hover{color:var(--ember)}.links :is(a,button):hover span{color:var(--white)}
+:focus-visible{outline:2px solid var(--ember);outline-offset:4px}.go a:focus-visible{outline-color:#fff;outline-offset:-5px}
+@media (max-width:760px){header{justify-content:flex-end;padding-bottom:56px}nav{height:56px;font-size:.9375rem}.mark svg{width:58px}h1{width:min(80vw,410px)}}@media(max-width:460px){nav .mark{display:none}nav div{flex:1;justify-content:space-between;gap:8px}#links>*{width:66vmin}#games,#kaveh{align-items:flex-start}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bands li{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="void" aria-hidden="true"></canvas><canvas id="dust" aria-hidden="true"></canvas>
+<nav aria-label="Sections"><a class="mark" href="#top" aria-label="AjaxR, back to top"><svg viewBox="0 0 559 100" aria-hidden="true" fill="currentColor" fill-rule="evenodd"><g transform="translate(0 0)"><path d="M0 100L46 0H64L110 100H90L80 78H30L20 100ZM37 62H73L55 22Z"/></g><g transform="translate(124 0)"><path d="M62 0H81V78L59 100H21L0 80V66H19V73L28 82H51L62 71Z"/></g><g transform="translate(217 0)"><path d="M0 100L46 0H64L110 100H90L80 78H30L20 100ZM37 62H73L55 22Z"/></g><g transform="translate(339 0)"><path d="M0 0H24L52 35 80 0H104L64 50 104 100H80L52 65 24 100H0L40 50Z"/></g><g transform="translate(459 0)"><path d="M0 0H76L96 20V44L79 61 100 100H78L58 63H19V100H0ZM19 18V46H68L77 38V26L68 18Z"/></g></svg></a><div><a href="#music">Music</a><a href="#games">Games</a><a href="#machines">Machines</a><a href="#kaveh">Kaveh</a><a href="#links">Links</a></div><i id="spark"></i></nav>
+<header id="top">
+  <h1 aria-label="AjaxR"><svg viewBox="0 0 559 100" aria-hidden="true" fill="currentColor" fill-rule="evenodd"><g transform="translate(0 0)"><path class="ch" d="M0 100L46 0H64L110 100H90L80 78H30L20 100ZM37 62H73L55 22Z"/></g><g transform="translate(124 0)"><path class="ch" d="M62 0H81V78L59 100H21L0 80V66H19V73L28 82H51L62 71Z"/></g><g transform="translate(217 0)"><path class="ch" d="M0 100L46 0H64L110 100H90L80 78H30L20 100ZM37 62H73L55 22Z"/></g><g transform="translate(339 0)"><path class="ch" d="M0 0H24L52 35 80 0H104L64 50 104 100H80L52 65 24 100H0L40 50Z"/></g><g transform="translate(459 0)"><path class="ch" d="M0 0H76L96 20V44L79 61 100 100H78L58 63H19V100H0ZM19 18V46H68L77 38V26L68 18Z"/></g></svg></h1>
+  <p>I studied computer science for a few years. Now I build apps and Discord bots, run a homelab, and play everything loud.</p>
+  <div class="go"><a class="main" href="#links">Find me online</a><a href="#kaveh">Meet my bot</a></div>
+</header>
+<main>
+  <section id="music"><h2>What I listen to</h2>
+    <ul class="bands"><li><a href="https://geo.music.apple.com/artist/1153723033">Sleep Token</a></li><li><a href="https://geo.music.apple.com/artist/405241524">Imminence</a></li><li><a href="https://geo.music.apple.com/artist/467610583">Bad Omens</a></li></ul>
+    <p>Mostly heavy metal, metal and hard rock. I'm into sound systems too. Pick a band to hear it on Apple Music.</p>
+    <!-- Change the song: on Apple Music choose Share, Copy Embed Code, and paste its src here. -->
+    <iframe class="player" title="The Summoning by Sleep Token, Apple Music player" src="https://embed.music.apple.com/us/album/the-summoning/1669567703?i=1669568232&amp;theme=dark" height="175" loading="lazy" allow="autoplay *; encrypted-media *; clipboard-write" sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation"></iframe></section>
+  <section id="games"><h2>What I play</h2>
+    <dl><dt>Genshin Impact</dt><dd>Yes, still.</dd><dt>Minecraft</dt><dd>Always modded. When a modpack grabs me, I often end up hosting a server for it.</dd><dt>Borderlands</dt><dd>The whole series.</dd><dt>FNAF</dt><dd>Big fan.</dd></dl></section>
+  <section id="machines"><h2>What I tinker with</h2>
+    <dl><dt>Homelab</dt><dd>A ThinkStation P720 on Proxmox, where most of my hobbies live.</dd><dt>Linux</dt><dd>CachyOS, and the kernel. If it boots, I'll probably try to change that.</dd><dt>Apple</dt><dd>The hardware, the history, and especially Apple silicon.</dd></dl></section>
+  <section id="kaveh"><h2>Kaveh, my Discord bot</h2>
+    <p>Kaveh keeps your server tidy and talks back. Moderation, modmail, levels, economy and music, with a web dashboard. It lives on my Mac mini.</p>
+    <div class="go"><a class="main" href="https://kaveh.shidoki.pt/invite">Add Kaveh to your server</a><a href="https://discord.gg/kaveh">Join my Discord server</a><a href="https://kaveh.shidoki.pt">Visit Kaveh's website</a></div></section>
+  <section id="links"><h2>Find me online</h2>
+    <ul class="links">
+      <li><button type="button" id="discord" aria-label="Copy my Discord username, cykofu">Discord <span aria-live="polite">cykofu</span></button></li>
+      <li><a href="https://www.twitch.tv/cykofu">Twitch <span>cykofu</span></a></li>
+      <li><a href="https://x.com/cykofu">Twitter <span>cykofu</span></a></li>
+      <li><a href="https://github.com/AjaxR0">GitHub <span>AjaxR0</span></a></li>
+      <li><a href="mailto:cykofu@shidoki.pt">Email <span>cykofu@shidoki.pt</span></a></li></ul></section>
+</main>
+<script>
+(()=>{
+const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
+const cv=$('#void'),gl=cv.getContext('webgl',{alpha:false,antialias:false,powerPreference:'high-performance'});
+/* Light rays are bent around the hole step by step, so the disk shows above and below it. */
+const FS=`precision highp float;uniform vec2 R,C;uniform float T,F,Z,E,A;
+float h1(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h1(i),h1(i+vec3(1,0,0)),f.x),mix(h1(i+vec3(0,1,0)),h1(i+vec3(1,1,0)),f.x),f.y),mix(mix(h1(i+vec3(0,0,1)),h1(i+vec3(1,0,1)),f.x),mix(h1(i+vec3(0,1,1)),h1(i+vec3(1,1,1)),f.x),f.y),f.z);}
+vec3 stars(vec3 d){vec3 c=vec3(0);for(int k=0;k<2;k++){vec3 p=d*(k==0?95.:170.),i=floor(p),f=fract(p)-.5;float h=h1(i+float(k)*31.);if(h>.968){float s=smoothstep(.24,.0,length(f))*(h-.968)*46.;c+=s*mix(vec3(.8,.8,.85),vec3(1.,.45,.38),step(.994,h));}}return c;}
+void main(){vec2 u=(gl_FragCoord.xy-.5*R)/min(R.x,R.y)-C;float a=A,ca=cos(a),sa=sin(a);u=mat2(ca,sa,-sa,ca)*u*Z;
+ float e=E;vec3 p=vec3(0,sin(e),-cos(e))*15.,w=normalize(-p),r0=normalize(cross(vec3(0,1,0),w)),up=cross(w,r0),v=normalize(u.x*r0+u.y*up+1.35*w);
+ vec3 hv=cross(p,v),col=vec3(0);float h2=dot(hv,hv),al=1.;bool hit=false;
+ for(int i=0;i<130;i++){float r=length(p);if(r<1.02){hit=true;break;}if(r>17.&&dot(p,v)>0.)break;
+  float dt=clamp((r-.8)*.13,.035,1.1);v-=1.5*h2*p/pow(r,5.)*dt;vec3 q=p+v*dt;
+  if(p.y*q.y<0.){vec3 m=mix(p,q,p.y/(p.y-q.y));float d=length(m.xz),x=(d-2.5)/6.3;
+   if(x>0.&&x<1.){float an=atan(m.z,m.x)+T*.22;vec3 np=vec3(cos(an)*1.7,sin(an)*1.7,d*3.2);
+    float n=ns(np)*.6+ns(np*vec3(2.3,2.3,3.1))*.4;float k=smoothstep(0.,.05,x)*pow(1.-x,1.9)*(.25+1.5*n*n+.25*F);
+    vec3 tg=normalize(vec3(m.z,0,-m.x));float b=1.+.62*dot(tg,-normalize(v));k*=b*b*(1.+F*.9);
+    vec3 c=mix(vec3(.30,.012,.01),vec3(1.,.10,.05),smoothstep(.05,.75,k));c=mix(c,vec3(1.,.82,.74),smoothstep(.9,2.3,k));
+    col+=al*c*k*1.9;al*=1.-clamp(k*.75,0.,.85);}}
+  p=q;}
+ if(!hit)col+=al*stars(normalize(v));
+ col=col/(1.+col*.55);col+=(h1(vec3(gl_FragCoord.xy,1.))-.5)/200.;gl_FragColor=vec4(pow(max(col,0.),vec3(.88)),1);}`;
+const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o};
+let pr=null;if(gl)try{pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}'));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr)}catch(e){console.error(e);pr=null}
+let U={};if(pr){gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const l=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
+U=Object.fromEntries([...'RCTFZEA'].map(k=>[k,gl.getUniformLocation(pr,k)]))}
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+/* One camera position per section: x,y offset, zoom (smaller is closer), height above the disk, roll, brightness. */
+const WIDE={top:[.21,.02,1.16,.17,.32,1],music:[.27,.02,.66,.09,-.28,.85],games:[-.25,0,1.12,.42,.55,.9],machines:[.24,0,1.45,1.15,.2,.85],kaveh:[-.22,.04,.98,-.14,-.5,.9],links:[0,0,.62,1.3,.3,1]};
+const TALL={top:[0,.17,1.5,.17,.32,1],music:[0,.1,.9,.09,-.28,.42],games:[0,.1,1.2,.42,.55,.36],machines:[0,0,1.3,1.15,.2,.36],kaveh:[0,.1,1.05,-.14,-.5,.36],links:[0,0,.62,1.3,.3,1]};
+const stops=[['top',$('header')],...$$('section').map(e=>[e.id,e])];
+let W,H,m,scale=Math.min(devicePixelRatio||1,1.25),time=8,flare=0,want=0,last=0,slow=16,run=false,mx=0,my=0,px=-9999,py=-9999,cam=null,waves=[],marks=[];
+const dust=$('#dust'),g=dust.getContext('2d');let bits=[],sky=[],k2=1;
+let back=null;if(!pr){back=document.createElement('div');back.id='still';back.append(document.createElement('i'),document.createElement('i'));cv.replaceWith(back)}
+const chars=[];$$('.bands a').forEach(el=>{const t=el.textContent;el.setAttribute('aria-label',t+' on Apple Music');el.textContent='';for(const c of t){const b=document.createElement('span');b.className='ch';b.ariaHidden='true';b.textContent=c===' '?'\u00a0':c;el.append(b);chars.push({b,x:0,y:0,cx:0,cy:0})}});
+/* Discord has no public profile link for a username, so the button copies it. */
+$('#discord').addEventListener('click',async e=>{const o=e.currentTarget.querySelector('span');let ok=true;try{await navigator.clipboard.writeText('cykofu')}catch{ok=false;getSelection().selectAllChildren(o)}if(ok){o.textContent='copied';setTimeout(()=>o.textContent='cykofu',1600)}});
+const word=$('h1 svg');
+/* The logo builds itself: blocks fall and lock into each letter, then the rows clear from the bottom up and leave the clean logo. Click it to replay. */
+(()=>{
+const h=word.parentNode,c=document.createElement('canvas'),g=c.getContext('2d'),C=10,FALL=560,TOP=300,PAD=40;
+const reds=['#8f1511','#6a0f0c','#b01c15','#4a0b09'];
+const forms=[...word.querySelectorAll('.ch')].map(e=>({x:+e.parentNode.getAttribute('transform').match(/[\d.]+/)[0],path:new Path2D(e.getAttribute('d'))}));
+let pieces=[],t0=0,end=0,id=0;
+const plan=()=>{pieces=[];end=0;for(const f of forms){
+  const free=new Set(),all=[];
+  for(let y=0;y<10;y++)for(let x=0;x<11;x++){let hit=0;for(let a=1;a<10&&!hit;a+=2)for(let b=1;b<10&&!hit;b+=2)hit=g.isPointInPath(f.path,x*C+a,y*C+b,'evenodd');if(hit)free.add(x+y*16)}
+  while(free.size){const seed=Math.max(...free),q=[seed];free.delete(seed);while(q.length<4){const near=q.flatMap(k=>[k-1,k+1,k-16,k+16]).filter(k=>free.has(k));if(!near.length)break;const k=near[Math.random()*near.length|0];q.push(k);free.delete(k)}all.push(q)}
+  const left=all.slice(),gap=1900/all.length;let n=0;
+  while(left.length){const ok=left.filter(q=>q.every(k=>!left.some(o=>o!==q&&o.some(m=>m>k&&(m-k)%16===0)))),q=(ok.length?ok:left)[Math.random()*(ok.length||left.length)|0];left.splice(left.indexOf(q),1);
+    const xs=q.map(k=>k%16),ys=q.map(k=>k>>4),at=n++*gap+Math.random()*gap*.6;end=Math.max(end,at+FALL);
+    pieces.push({f,q,at,col:reds[Math.random()*4|0],mx:(Math.min(...xs)+Math.max(...xs)+1)*C/2,my:(Math.min(...ys)+Math.max(...ys)+1)*C/2,side:(Math.random()*5|0)-2,turn:Math.random()*3|0})}
+}};
+const paint=t=>{
+  const k=c.width/(559+PAD*2);g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,999,999);
+  const clear=Math.max(0,(t-end-160)/48);
+  for(const p of pieces){const a=Math.min(1,(t-p.at)/FALL);if(a<=0)continue;
+    const dy=-Math.ceil((1-a)*TOP/C)*C,side=a<.45?p.side*C:a<.6?Math.sign(p.side)*C:0,turn=a<.3?p.turn:a<.55?Math.min(1,p.turn):0,hot=Math.max(0,1-(t-p.at-FALL)/220);
+    g.save();g.globalAlpha=Math.min(1,a*5);g.translate(PAD+p.f.x+side+p.mx,TOP+dy+p.my);g.rotate(turn*Math.PI/2);g.translate(-p.mx,-p.my);g.clip(p.f.path,'evenodd');
+    for(const q of p.q){const x=(q%16)*C,y=(q>>4)*C;g.fillStyle=p.col;g.fillRect(x+.5,y+.5,C-1,C-1);g.fillStyle='#ff6a5540';g.fillRect(x+.5,y+.5,C-1,1.6);if(a===1&&hot>0){g.fillStyle=`rgba(255,106,85,${hot*.6})`;g.fillRect(x+.5,y+.5,C-1,C-1)}}
+    g.restore()}
+  if(clear>0){const y=Math.max(0,100-clear*C);g.save();g.beginPath();g.rect(0,TOP+y,999,100);g.clip();for(const f of forms){g.save();g.translate(PAD+f.x,TOP);g.fillStyle='#f3f1f1';g.fill(f.path,'evenodd');g.restore()}g.restore();if(y>0){g.fillStyle='#ff4a38';g.fillRect(PAD-14,TOP+y-1.5,587,3)}}
+  return clear<10.5};
+const step=n=>{if(paint(n-t0))id=requestAnimationFrame(step);else{h.classList.remove('build');c.remove()}};
+const play=()=>{if(calm.matches)return;cancelAnimationFrame(id);h.append(c);const w=h.clientWidth*1.14312*Math.min(2,devicePixelRatio||1);c.width=w;c.height=w*400/639;plan();h.classList.add('build');t0=performance.now();id=requestAnimationFrame(step)};
+h.addEventListener('click',play);play();
+})();
+word.querySelectorAll('.ch').forEach(b=>chars.push({b,x:0,y:0,cx:0,cy:0,svg:true}));
+/* The spark in the top bar sits under the current section and slides between them as you scroll. */
+const spark=$('#spark'),tabs=[$('.mark'),...$$('nav div a')];let u=1,spots=[],at=0,here=-1;
+const bar=()=>{tabs[0].classList.toggle('on',at>.5);spark.style.opacity=Math.min(1,at*2);const i=Math.min(spots.length-2,Math.floor(at)),f=at-i,n=Math.round(at);spark.style.transform=`translateX(${spots[i]+(spots[i+1]-spots[i])*f}px) scaleX(${1+Math.sin(f*Math.PI)*1.4})`;if(n!==here){here=n;tabs.forEach((t,k)=>k===n?t.setAttribute('aria-current','true'):t.removeAttribute('aria-current'))}};
+const measure=()=>{u=559/word.getBoundingClientRect().width;const n0=$('nav').getBoundingClientRect().left;spots=tabs.map(t=>{const q=t.getBoundingClientRect();return q.left+q.width/2-n0});chars.forEach(c=>c.b.style.transform='');chars.forEach(c=>{const q=c.b.getBoundingClientRect();c.x=q.left+q.width/2;c.y=q.top+q.height/2+scrollY;c.cx=c.cy=0});marks=stops.map(([id,e])=>{const q=e.getBoundingClientRect();return[id,q.top+scrollY+q.height/2-H/2]})};
+const newBit=far=>({r:far?1.1+Math.random()*.5:.3+Math.random()*1.2,a:Math.random()*6.283,s:.6+Math.random()*.8,h:Math.random()<.45,w:.5+Math.random()*1.3,o:null});
+const size=()=>{W=innerWidth;H=innerHeight;m=Math.min(W,H);if(pr){cv.width=Math.max(2,W*scale);cv.height=Math.max(2,H*scale);gl.viewport(0,0,cv.width,cv.height)}k2=Math.min(devicePixelRatio||1,1.5);dust.width=W*k2;dust.height=H*k2;bits=Array.from({length:W<760?80:170},()=>newBit());sky=pr?[]:Array.from({length:W<760?110:230},()=>[Math.random(),Math.random(),.2+Math.random()*.8,Math.random()<.12]);measure()};
+const goal=()=>{const K=W<=760?TALL:WIDE,y=scrollY;let i=0;while(i<marks.length-2&&y>marks[i+1][1])i++;const[a,ya]=marks[i],[b,yb]=marks[i+1];let f=Math.min(1,Math.max(0,(y-ya)/(yb-ya||1)));f=f*f*(3-2*f);at=i+f;return K[a].map((v,n)=>v+(K[b][n]-v)*f)};
+const draw=dt=>{bar();const[x,y,z,e0,r0,l]=cam,e=e0+my*.2,a=r0+mx*.16,X=x*W+mx*W*.012,Y=y*H-my*H*.012,cx=W/2+X,cy=H/2-Y;
+ if(pr){gl.uniform2f(U.R,cv.width,cv.height);gl.uniform2f(U.C,X/m,Y/m);gl.uniform1f(U.T,time);gl.uniform1f(U.F,flare);gl.uniform1f(U.Z,z);gl.uniform1f(U.E,e);gl.uniform1f(U.A,a);gl.drawArrays(gl.TRIANGLES,0,3);cv.style.opacity=l}
+ else{back.style.transform=`translate(${X}px,${-Y}px) rotate(${a}rad) scale(${1.9/z})`;back.style.opacity=l;{const f=Math.min(1,Math.max(0,(e0-.45)/.45));back.children[0].style.opacity=1-f;back.children[1].style.opacity=f}back.style.filter=`brightness(${1+flare*.7})`}
+ /* Dust spiralling in along the plane of the disk */
+ g.setTransform(k2,0,0,k2,0,0);g.clearRect(0,0,W,H);
+ for(const[u,v,d,red]of sky){const sx=((u*W-mx*40*d-X*.12*d)%W+W)%W,sy=((v*H-my*40*d-scrollY*.16*d)%H+H)%H;g.fillStyle=red?`rgba(255,110,90,${d*l})`:`rgba(225,225,232,${d*.85*l})`;g.fillRect(sx,sy,d*1.9,d*1.9)}
+ const sh=.234/z*m,unit=.79/z*m,ca=Math.cos(a),sa=Math.sin(a),sq=Math.max(.16,Math.abs(Math.sin(e)));g.lineCap='round';
+ for(const b of bits){b.a+=dt*.00016*b.s*(1+flare*3)/Math.pow(b.r+.12,1.5);b.r-=dt*.0000125*b.s*(1+flare*4)/(b.r+.2);if(b.r<.27){Object.assign(b,newBit(true));continue}
+  const ox=Math.cos(b.a)*b.r*unit,oy=Math.sin(b.a)*b.r*unit*sq;let qx=cx+ox*ca-oy*sa,qy=cy+ox*sa+oy*ca;const dx=px-qx,dy=py-qy,D=Math.hypot(dx,dy);if(D<190){const f=(1-D/190)**2*.7;qx+=dx*f;qy+=dy*f}
+  const behind=Math.sin(b.a)<0&&Math.hypot(qx-cx,qy-cy)<sh*1.06,o=b.o;b.o=[qx,qy];if(behind||!o||Math.hypot(o[0]-qx,o[1]-qy)>90)continue;
+  const al=Math.min(1,(1.65-b.r)*1.4)*(.35+.65*b.s/1.4)*l;g.strokeStyle=b.h?`rgba(255,96,74,${al})`:`rgba(232,230,232,${al*.8})`;g.lineWidth=b.w;g.beginPath();g.moveTo(qx-(qx-o[0])*3-.4,qy-(qy-o[1])*3);g.lineTo(qx,qy);g.stroke()}
+ waves=waves.filter(w=>(w.t+=dt)<1500);for(const w of waves){const f=w.t/1500,rr=(1-(1-f)**3)*Math.max(W,H)*.7;g.save();g.translate(w.x,w.y);g.rotate(a);g.scale(1,.42);g.strokeStyle=`rgba(255,80,60,${(1-f)**2*.9})`;g.lineWidth=1+10*(1-f);g.beginPath();g.arc(0,0,rr,0,6.3);g.stroke();g.restore()}
+ /* Letters are pulled toward the pointer */
+ for(const c of chars){const dx=px-c.x,dy=py-(c.y-scrollY),D=Math.hypot(dx,dy),f=D<230&&!calm.matches?(1-D/230)**2:0;c.cx+=(dx*f*.42-c.cx)*.16;c.cy+=(dy*f*.42-c.cy)*.16;const v=Math.abs(c.cx)+Math.abs(c.cy);if(v>.05||c.on){c.on=v>.05;c.b.style.transform=c.on?`translate(${(c.cx*(c.svg?u:1)).toFixed(1)}px,${(c.cy*(c.svg?u:1)).toFixed(1)}px) rotate(${(c.cx*.25).toFixed(1)}deg)`:'';c.b.style.color=f>.16?'#ff4a38':''}}};
+let tx=0,ty=0;
+const loop=t=>{if(document.hidden||calm.matches){run=false;return}const dt=Math.min(t-last,60);last=t;slow=slow*.92+dt*.08;if(pr&&slow>32&&t>1500&&scale>.34){scale*=.75;cv.width=W*scale;cv.height=H*scale;gl.viewport(0,0,cv.width,cv.height);slow=16}
+ const q=1-Math.pow(.92,dt/16),G=goal();cam=cam.map((v,i)=>v+(G[i]-v)*q);mx+=(tx-mx)*q*.8;my+=(ty-my)*q*.8;flare+=(want-flare)*q*.7;time+=dt/1000*(1+flare*2.5);draw(dt);requestAnimationFrame(loop)};
+const go=()=>{if(calm.matches){cam=goal();mx=my=flare=0;draw(0)}else if(!run){run=true;last=performance.now();requestAnimationFrame(loop)}};
+size();cam=goal();draw(0);go();
+addEventListener('load',()=>{size();cam=goal();go()});document.fonts&&document.fonts.ready.then(measure);
+addEventListener('resize',()=>{size();go()});addEventListener('scroll',()=>{if(calm.matches)go()},{passive:true});
+document.addEventListener('visibilitychange',go);calm.addEventListener('change',go);
+addEventListener('pointermove',e=>{px=e.clientX;py=e.clientY;tx=px/W*2-1;ty=py/H*2-1});
+document.documentElement.addEventListener('pointerleave',()=>{px=py=-9999;tx=ty=0});
+addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')px=py=-9999});
+let rest;addEventListener('pointerdown',e=>{if(calm.matches)return;px=e.clientX;py=e.clientY;waves.push({x:px,y:py,t:0});want=1;clearTimeout(rest);rest=setTimeout(()=>want=0,650)});
+$$('.bands li').forEach(b=>{b.addEventListener('pointerenter',()=>want=1);b.addEventListener('pointerleave',()=>want=0)});
+})();
+</script>
+</body>
+</html>
